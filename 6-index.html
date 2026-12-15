@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malayalam assistant dataset - before and after Adaption</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --ink: #1c1b19; --muted: #6b6862; --line: #e3dfd8;
+    --before: #f4f1ec; --after: #f0f7f2; --accent: #2f6f4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .ml { font-family: "Noto Sans Malayalam", "Manjari", "Nirmala UI", ui-sans-serif, sans-serif; }
+  header { padding: 40px 24px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); max-width: 72ch; margin: 0 0 20px; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+  .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-size: 20px; font-weight: 600; margin-top: 2px; }
+  .stat .d { font-size: 12px; color: var(--accent); }
+  main { padding: 24px; }
+  .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  input[type=search], select {
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+    font-size: 14px; background: #fff; color: var(--ink); min-width: 220px;
+  }
+  .count { color: var(--muted); font-size: 13px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 16px; overflow: hidden; }
+  .card-head { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .chip { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .idx { font-size: 12px; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; }
+  .col { padding: 14px 16px; }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col.before { background: var(--before); }
+  .col.after { background: var(--after); }
+  .label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .q { font-weight: 600; margin: 0 0 10px; font-size: 15px; }
+  .a { margin: 0; font-size: 15px; white-space: pre-wrap; }
+  footer { padding: 24px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+  a { color: var(--accent); }
+  @media (max-width: 780px) { .cols { grid-template-columns: 1fr; } .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Malayalam everyday-and-study assistant: dataset before and after Adaption</h1>
+    <p class="sub">
+      A 40-row seed dataset of Malayalam instruction and response pairs, improved with Adaption's Adaptive Data
+      (prompt de-duplication, prompt rephrasing, a Malayalam-only blueprint, concise length target).
+      Each card shows the same row before and after. Numbers below come from <code>evaluate.py</code> on the two
+      dataset files in this repository.
+    </p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Search prompts or answers">
+    <select id="cat"><option value="">All categories</option></select>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="cards"></div>
+</main>
+<footer class="wrap">
+  Dataset built by Sebin Mathew for the Adaption Dataset Challenge (Hackyard, Dec 2026). Seed rows written for this
+  project; licence CC BY 4.0. Platform work done on Adaption's Adaptive Data.
+</footer>
+<script>
+const fmt = (v) => (v === null || v === undefined) ? "n/a" : v;
+
+async function loadJSONL(url) {
+  const res = await fetch(url);
+  const text = await res.text();
+  return text.split("\n").filter(l => l.trim()).map(l => JSON.parse(l));
+}
+
+function statCard(key, label, before, after, delta) {
+  return `<div class="stat"><div class="k">${label}</div>
+    <div class="v">${fmt(before)} &rarr; ${fmt(after)}</div>
+    <div class="d">${delta}</div></div>`;
+}
+
+async function main() {
+  const pairs = await (await fetch("pairs.json")).json();
+  let results = null;
+  try { results = await (await fetch("results.json")).json(); } catch (e) {}
+
+  if (results) {
+    const b = results.before, a = results.after, c = results.composite_score;
+    document.getElementById("stats").innerHTML = [
+      statCard("rows", "Rows", b.rows, a.rows, "seed rows kept through the run"),
+      statCard("routing", "Language routing accuracy", b.language_routing_accuracy, a.language_routing_accuracy, "answers in the language the prompt asked for"),
+      statCard("script", "Malayalam script share", b.malayalam_script_share, a.malayalam_script_share, "share of letters in Malayalam script"),
+      statCard("len", "Answers of 25+ words", b.responses_25_words_or_more, a.responses_25_words_or_more, "share with enough detail to be useful"),
+      statCard("punct", "Clean sentence endings", b.responses_ending_with_punctuation, a.responses_ending_with_punctuation, "answers ending with punctuation"),
+      statCard("dup", "Duplicate prompts", b.duplicate_prompt_rate, a.duplicate_prompt_rate, "lower is better"),
+      statCard("score", "Composite score", c.before, c.after, `${c.change >= 0 ? "+" : ""}${c.change} change`),
+    ].join("");
+  }
+
+  const cats = [...new Set(pairs.map(p => p.category).filter(Boolean))].sort();
+  const sel = document.getElementById("cat");
+  cats.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
+
+  function render() {
+    const q = document.getElementById("q").value.toLowerCase().trim();
+    const cat = sel.value;
+    const rows = pairs.filter(p => {
+      if (cat && p.category !== cat) return false;
+      if (!q) return true;
+      return (p.original_prompt + " " + p.improved_prompt + " " + p.original_response + " " + p.improved_response)
+        .toLowerCase().includes(q);
+    });
+    document.getElementById("count").textContent = `${rows.length} of ${pairs.length} rows`;
+    document.getElementById("cards").innerHTML = rows.map(p => `
+      <article class="card">
+        <div class="card-head">
+          <span class="chip">${p.category || "uncategorised"}</span>
+          <span class="idx">row ${p.idx}</span>
+        </div>
+        <div class="cols">
+          <div class="col before">
+            <div class="label">Original seed</div>
+            <p class="q ml">${escapeHtml(p.original_prompt)}</p>
+            <p class="a ml">${escapeHtml(p.original_response)}</p>
+          </div>
+          <div class="col after">
+            <div class="label">After Adaption</div>
+            <p class="q ml">${escapeHtml(p.improved_prompt)}</p>
+            <p class="a ml">${escapeHtml(p.improved_response)}</p>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  document.getElementById("q").addEventListener("input", render);
+  sel.addEventListener("change", render);
+  render();
+}
+main();
+</script>
+</body>
+</html>
