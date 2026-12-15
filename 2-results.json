@@ -1,0 +1,61 @@
+{
+  "before": {
+    "rows": 40,
+    "duplicate_prompt_rate": 0.0,
+    "malayalam_script_share": 0.921,
+    "responses_25_words_or_more": 0.225,
+    "mean_response_words": 16.7,
+    "responses_ending_with_punctuation": 1.0,
+    "language_routing_accuracy": 1.0,
+    "language_routing_rows": 37,
+    "type_token_ratio": 0.797,
+    "categories": {
+      "daily": 4,
+      "explain": 8,
+      "grammar": 2,
+      "malayalam": 5,
+      "rewrite": 4,
+      "safety": 2,
+      "study": 4,
+      "summary": 2,
+      "translation": 5,
+      "writing": 4
+    }
+  },
+  "after": {
+    "rows": 40,
+    "duplicate_prompt_rate": 0.0,
+    "malayalam_script_share": 0.921,
+    "responses_25_words_or_more": 0.85,
+    "mean_response_words": 51.5,
+    "responses_ending_with_punctuation": 0.925,
+    "language_routing_accuracy": 1.0,
+    "language_routing_rows": 38,
+    "type_token_ratio": 0.684,
+    "categories": {
+      "daily": 4,
+      "explain": 8,
+      "grammar": 2,
+      "malayalam": 5,
+      "rewrite": 4,
+      "safety": 2,
+      "study": 4,
+      "summary": 2,
+      "translation": 5,
+      "writing": 4
+    }
+  },
+  "composite_score": {
+    "before": 0.809,
+    "after": 0.915,
+    "weights": {
+      "language_routing_accuracy": 0.3,
+      "malayalam_script_share": 0.2,
+      "responses_25_words_or_more": 0.2,
+      "responses_ending_with_punctuation": 0.1,
+      "type_token_ratio": 0.1,
+      "no_duplicate_prompts": 0.1
+    },
+    "change": 0.106
+  }
+}
